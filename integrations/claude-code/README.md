@@ -36,21 +36,6 @@ claude plugin install pare@pare
 Or, inside a session, `/plugin marketplace add wspires/pare` and then
 `/plugin install pare@pare`.
 
-## Automatic rewriting
-
-With the skill alone the agent decides when to use pare. For every
-listed command (pytest, npm test, cargo build, go test, make, terraform
-plan and others) to go through pare without the agent choosing, also
-install the `pare-hook` plugin from the same marketplace:
-
-```
-claude plugin install pare-hook@pare
-```
-
-It is a separate plugin because Anthropic's plugin directory accepts
-hooks and scripts only from verified organizations
-(`integrations/claude-code-hook/README.md` in the repository).
-
 ## License
 
 MIT or Apache-2.0, at your option, the same as pare.
