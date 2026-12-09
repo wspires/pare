@@ -25,9 +25,13 @@ real credentials or a decision that is not the code's to make.
   submitted plugin is now the skill alone, Markdown, JSON and the icon,
   and passes `claude plugin validate --strict --profile directory
   integrations/claude-code`; the hook is the separate `pare-hook`
-  plugin, from this repository's marketplace only. Next: "Check for new
-  commits" on the submission, then a person reviews the new listing.
-  *Maintainer.*
+  plugin, from this repository's marketplace only. That version passed
+  validation and the security scan, then on 9 December was refused again
+  by the automated policy review, with no finding beyond "remove the
+  command and its scripts". The submitted folder no longer tells users
+  to install `pare-hook`, the one remaining pointer to a hook. Next: the
+  check of that commit; if it is refused too, withdraw the submission
+  (it has never been live) and submit again. *Maintainer.*
 
 ### Evidence
 
