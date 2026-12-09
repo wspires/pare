@@ -7,7 +7,6 @@ edition = "2024"
 rust-version = "1.87"
 description = "Summarize noisy command output (test runs, builds, logs) to a token budget, for AI agents and humans"
 repository = "https://github.com/wspires/pare"
-homepage = "https://github.com/wspires/pare"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 keywords = ["logs", "summarization", "token-budget", "cli", "ai-agents"]

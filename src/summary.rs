@@ -968,8 +968,8 @@ impl Summarizer<'_> {
         let store = self.store;
         let all = self.tpl_records.get_or_insert_with(|| {
             let mut m: HashMap<usize, Vec<usize>> = HashMap::new();
-            for ri in 0..store.nrecords() {
-                let rs = m.entry(store.rtpl[ri] as usize).or_default();
+            for (ri, &t) in store.rtpl[..store.nrecords()].iter().enumerate() {
+                let rs = m.entry(t as usize).or_default();
                 if rs.len() < LIST_SAMPLE {
                     rs.push(ri);
                 }

@@ -311,7 +311,6 @@ impl Args {
 
 /// Runs pare with the process arguments (program name first) and returns
 /// its exit status.
-#[must_use]
 pub fn run(argv: Vec<OsString>) -> ExitCode {
     // Command mode: everything after the first `--` is the command, as in
     // Python, which splits argv there before parsing the rest.
