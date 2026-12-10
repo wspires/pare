@@ -1,6 +1,6 @@
 ---
 name: pare
-description: Use when running a command whose output can be long (a test suite, a build, a linter, a package install, terraform plan, kubectl logs), and when reading a pare summary to get back lines it left out. Run such commands as `pare -- <command>`; expand a summary from its run file with `--only T<n>` or `--since L<a> --until L<b>`.
+description: Use when running a command whose output can be long (a test suite, a build, a linter, an infrastructure plan, a service's logs), and when reading a pare summary to get back lines it left out. Run such commands as `pare -- <command>`; expand a summary from its run file with `--only T<n>` or `--since L<a> --until L<b>`.
 ---
 
 # pare: long command output to a token budget
@@ -15,7 +15,7 @@ For commands whose output can be long, run them as `pare -- <command>`:
 
 ```
 pare -- pytest -x
-pare -- cargo test
+pare -- make test
 pare --budget 1000 -- ./gradlew build
 ```
 
@@ -24,8 +24,8 @@ exit code, so a failure is still a failure. A command may also come back
 as a pare summary when you did not write `pare --`, if the user's setup
 routes commands through pare; read it the same way.
 
-Do not use pare for output you need exactly: reading files, `git diff`,
-`grep`, or anything you will edit from.
+Do not use pare for output you need exactly: reading files, diffs,
+searches, or anything you will edit from.
 
 ## Reading a summary
 
