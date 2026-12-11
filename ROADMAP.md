@@ -17,18 +17,15 @@ real credentials or a decision that is not the code's to make.
 
 ### Distribution
 
-- [ ] **The plugin in Anthropic's directory.** The directory accepts
-  hooks, scripts and programs only from verified organizations, so the
-  submitted plugin (`integrations/claude-code`) is the skill alone; the
-  hook is `pare-hook`, from this repository's marketplace only. The
-  first submission, refused for its hook, was withdrawn on 9 December
-  and the skill submitted again; that passed validation, policy and the
-  security scan, then policy refused it for install steps, package
-  manager names and web addresses in its files. Those are gone, and a
-  test keeps them out (link fields in `plugin.json` excepted). Next: the
-  check of that commit, then a person reviews the listing. Verified,
-  requested with `pare-cli.com` as the proven domain, would also admit
-  `pare-hook`. *Maintainer.*
+- [x] **The plugin in Anthropic's directory.** Listed on 11 December
+  2026, in Claude Code, Cowork and the Claude apps. The directory
+  accepts hooks, scripts and programs only from verified organizations,
+  so the listed plugin (`integrations/claude-code`) is the skill alone,
+  and its files hold no install steps, package manager names or web
+  addresses (a test keeps them out); the hook is `pare-hook`, from this
+  repository's marketplace only. Still open: Verified, requested with
+  `pare-cli.com` as the proven domain, which would admit `pare-hook`
+  too. *Maintainer.*
 
 ### Evidence
 
