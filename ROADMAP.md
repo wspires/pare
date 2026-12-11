@@ -17,21 +17,18 @@ real credentials or a decision that is not the code's to make.
 
 ### Distribution
 
-- [ ] **The plugin in Anthropic's directory.** Submitted at
-  claude.ai/directory/manage (repository `wspires/pare`, plugin path
-  `integrations/claude-code`). The first version was refused: the
-  directory accepts hooks, scripts and programs only from verified
-  organizations, and an individual account cannot become one. The
-  submitted plugin is now the skill alone, Markdown, JSON and the icon,
-  and passes `claude plugin validate --strict --profile directory
-  integrations/claude-code`; the hook is the separate `pare-hook`
-  plugin, from this repository's marketplace only. That version passed
-  validation and the security scan, then on 9 December was refused again
-  by the automated policy review, with no finding beyond "remove the
-  command and its scripts". The submitted folder no longer tells users
-  to install `pare-hook`, the one remaining pointer to a hook. Next: the
-  check of that commit; if it is refused too, withdraw the submission
-  (it has never been live) and submit again. *Maintainer.*
+- [ ] **The plugin in Anthropic's directory.** The directory accepts
+  hooks, scripts and programs only from verified organizations, so the
+  submitted plugin (`integrations/claude-code`) is the skill alone; the
+  hook is `pare-hook`, from this repository's marketplace only. The
+  first submission, refused for its hook, was withdrawn on 9 December
+  and the skill submitted again; that passed validation, policy and the
+  security scan, then policy refused it for install steps, package
+  manager names and web addresses in its files. Those are gone, and a
+  test keeps them out (link fields in `plugin.json` excepted). Next: the
+  check of that commit, then a person reviews the listing. Verified,
+  requested with `pare-cli.com` as the proven domain, would also admit
+  `pare-hook`. *Maintainer.*
 
 ### Evidence
 

@@ -1255,6 +1255,35 @@ def test_directory_plugin_holds_only_files_the_directory_accepts():
     assert not {"hooks", "mcpServers", "lspServers"} & set(manifest)
 
 
+def test_directory_plugin_text_has_no_install_steps_or_addresses():
+    """The directory's policy check refuses a plugin whose files hold install
+    steps, package manager names, shell commands other than the plugin's own,
+    variables, agent or settings file names, or web addresses; link fields in
+    plugin.json are allowed. The check matches words, so this does too."""
+    folder = os.path.join(ROOT, "integrations", "claude-code")
+    tracked = subprocess.run(["git", "ls-files", "-z", folder], cwd=ROOT, capture_output=True,
+                             check=True).stdout.decode().split("\0")
+    banned = re.compile(
+        r"\b(install\w*|download\w*|npm|npx|pnpm|yarn|bun|bunx|pip|pipx|uv|uvx|cargo|brew|gem|apt|"
+        r"curl|wget|git|grep|terraform|kubectl|claude plugin|marketplace)\b"
+        r"|https?:|www\.|\.(com|io|dev|org|net)\b|@|\$[A-Za-z_{]"
+        r"|CLAUDE\.md|AGENTS\.md|\.mcp\.json|settings\.json|SessionStart|PreToolUse|&#\d+;",
+        re.I)
+    for path in filter(None, tracked):
+        if not path.endswith((".md", ".json")):
+            continue
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            text = f.read()
+        if path.endswith("plugin.json"):
+            manifest = json.loads(text)
+            for field in ("homepage", "repository"):
+                manifest.pop(field, None)
+            manifest.get("author", {}).pop("url", None)
+            text = json.dumps(manifest)
+        found = sorted({m.group(0) for m in banned.finditer(text)})
+        assert not found, (path, found)
+
+
 @pytest.mark.parametrize("command,expected", [
     ("pytest -x tests/", "{pare} -- pytest -x tests/"),
     ("pytest 2>&1", "{pare} -- pytest"),
