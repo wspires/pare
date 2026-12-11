@@ -89,6 +89,25 @@ running pare on the log, as with a keep list. Then
 `python3 bench/agent_eval.py --tasks NAME --dry-run --show` prints what
 each condition would give the agent.
 
+## Private tasks
+
+Logs that cannot be published (from work, or with customer data in
+them) go in a folder outside this repository, laid out the same way:
+`<dir>/<name>/task.json` beside its log or workspace. Pass it with
+`--task-dir DIR` (repeatable) in place of the tasks here:
+
+```
+python3 bench/agent_eval.py --task-dir ~/private-tasks --dry-run --show
+python3 bench/agent_eval.py --task-dir ~/private-tasks --conditions raw,pare --trials 3
+```
+
+A task dir outside the repository keeps its results there too, in
+`<dir>/agent-runs/<stamp>/`, so no transcript of a private log lands in
+the checkout. A log whose severities pare's built-in words miss (an
+Apple `<Fault>` line, say) takes a vocabulary file through
+`PARE_VOCAB=FILE`, which reaches both the summary and the agent's `pare`
+calls.
+
 ## Running it
 
 ```

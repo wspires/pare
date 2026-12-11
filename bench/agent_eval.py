@@ -8,8 +8,8 @@ still fixes the build, or still names the cause, and how many tokens it
 spends. Each trial runs one task under one condition:
 
   task       what the agent has to do; corpus/agent/<name>/task.json
-             (README there), or a held-out case with its labelled failing
-             tests (--heldout DIR)
+             (README there; --task-dir for tasks kept elsewhere), or a
+             held-out case with its labelled failing tests (--heldout DIR)
   condition  what the agent sees of every command's output:
                raw       the output as printed
                truncate  the head and tail, as an agent harness cuts a
@@ -34,6 +34,13 @@ Usage
     python3 bench/agent_eval.py --dry-run                     # the tool results each condition would give, no model calls
     python3 bench/agent_eval.py --conditions raw,pare --trials 3
     python3 bench/agent_eval.py --heldout corpus/heldout/defects4j --sample 8 --seed 1
+    python3 bench/agent_eval.py --task-dir ~/private-tasks --dry-run   # tasks kept outside the repository
+
+--task-dir DIR loads DIR/<name>/task.json instead of corpus/agent (repeat it
+for several; add --task-dir corpus/agent to keep the shipped tasks). Use it
+for logs that must not enter this repository, such as work logs: when a task
+directory is outside the repository and --out is not given, results and
+transcripts, which quote the logs, go to its agent-runs/ too.
     python3 bench/agent_eval.py --report bench/agent-runs/<stamp>/results.jsonl
 
 Needs `pip install anthropic` and credentials (ANTHROPIC_API_KEY, or
@@ -153,6 +160,45 @@ def load_tasks(task_dir: str = TASK_DIR) -> list[Task]:
             spec = json.load(f)
         tasks.append(Task(os.path.basename(base), spec, base))
     return tasks
+
+
+def load_task_dirs(task_dirs: list[str]) -> list[Task]:
+    """The tasks of every directory in `task_dirs` (each holding
+    <name>/task.json), checked before any trial: each directory has tasks,
+    each diagnose log and fix workspace exists, and no two tasks share a
+    name (it names their transcripts). Raises ValueError saying which."""
+    tasks: list[Task] = []
+    seen: dict[str, str] = {}
+    for d in task_dirs:
+        found = load_tasks(d)
+        if not found:
+            raise ValueError(f"{d}: no <name>/task.json here")
+        for t in found:
+            here = os.path.join(d, t.name)
+            if t.name in seen:
+                raise ValueError(f"task {t.name!r} is in both {seen[t.name]} and {here}")
+            seen[t.name] = here
+            if t.kind == "diagnose" and not os.path.isfile(t.log):
+                raise ValueError(f"{here}: log {t.log} does not exist")
+            if t.kind == "fix" and not os.path.isdir(t.workspace):
+                raise ValueError(f"{here}: workspace {t.workspace} does not exist")
+            tasks.append(t)
+    return tasks
+
+
+def outside_repo(path: str) -> bool:
+    root = os.path.realpath(ROOT)
+    return os.path.commonpath([os.path.realpath(path), root]) != root
+
+
+def default_out_dir(task_dirs: list[str], stamp: str) -> str:
+    """Where a run's results go without --out: next to the first task
+    directory outside the repository (its transcripts quote the logs, which
+    may be private), else bench/agent-runs."""
+    for d in task_dirs:
+        if outside_repo(d):
+            return os.path.join(os.path.realpath(d), "agent-runs", stamp)
+    return os.path.join(RUNS_DIR, stamp)
 
 
 def terms_for_test(test_id: str) -> list[str]:
@@ -778,6 +824,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter,
                                  epilog=__doc__.split("Usage", 1)[1])
     ap.add_argument("--tasks", default="", help="comma-separated task names or substrings (default: every task)")
+    ap.add_argument("--task-dir", action="append", default=[], metavar="DIR",
+                    help="load DIR/<name>/task.json instead of corpus/agent; repeatable. A directory outside "
+                         "the repository also gets the results (agent-runs/) unless --out says otherwise")
     ap.add_argument("--heldout", action="append", default=[], metavar="DIR",
                     help="add a diagnose task per held-out case in DIR (corpus/heldout/defects4j, ...); repeatable")
     ap.add_argument("--sample", type=int, default=None, help="with --heldout, draw this many cases per directory")
@@ -805,7 +854,12 @@ def main() -> int:
         print(summarize(load_records(opts.report)))
         return 0
 
-    tasks = load_tasks()
+    task_dirs = [os.path.expanduser(d) for d in opts.task_dir] or [TASK_DIR]
+    try:
+        tasks = load_task_dirs(task_dirs)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
     for d in opts.heldout:
         tasks += heldout_tasks(d, opts.sample, opts.seed)
     if opts.tasks:
@@ -867,7 +921,7 @@ def main() -> int:
                     shutil.rmtree(work, ignore_errors=True)
         return 0
 
-    out_dir = opts.out or os.path.join(RUNS_DIR, dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
+    out_dir = opts.out or default_out_dir(task_dirs, dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "config.json"), "w", encoding="utf-8") as f:
         json.dump({**vars(opts), "tasks": [t.name for t in tasks],
@@ -897,7 +951,8 @@ def main() -> int:
         f.write(summary + "\n")
     print()
     print(summary)
-    print(f"\nresults: {os.path.relpath(results_path, ROOT)}")
+    shown = results_path if outside_repo(results_path) else os.path.relpath(results_path, ROOT)
+    print(f"\nresults: {shown}")
     return 0
 
 

@@ -6,6 +6,7 @@ fix tasks' projects (broken as shipped, fixed by the intended change).
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -41,6 +42,62 @@ def test_every_shipped_task_loads():
         else:
             assert os.path.exists(t.log), t.log
             assert t.expect
+
+
+def private_task(root, name="crash-cause", log_text="boot\nFATAL: EXC_BAD_ACCESS in ImageCache.load\n"):
+    """A diagnose task in its own folder under `root`, its log beside it."""
+    d = root / name
+    d.mkdir(parents=True)
+    (d / "app.log").write_text(log_text)
+    (d / "task.json").write_text(json.dumps({
+        "kind": "diagnose", "log": "app.log", "command": "cat app.log",
+        "prompt": "Why did the app crash?", "expect": [["EXC_BAD_ACCESS", "ImageCache"]]}))
+    return d
+
+
+def test_task_dir_loads_private_tasks(tmp_path):
+    private_task(tmp_path / "ios")
+    (t,) = ae.load_task_dirs([str(tmp_path / "ios")])
+    assert (t.name, t.kind) == ("crash-cause", "diagnose")
+    assert t.log == str(tmp_path / "ios" / "crash-cause" / "app.log")
+    assert t.expect == [["EXC_BAD_ACCESS", "ImageCache"]]
+
+
+def test_task_dir_refuses_missing_logs_duplicates_and_empty_dirs(tmp_path):
+    d = private_task(tmp_path / "a")
+    (d / "app.log").unlink()
+    with pytest.raises(ValueError, match="does not exist"):
+        ae.load_task_dirs([str(tmp_path / "a")])
+    private_task(tmp_path / "b")
+    private_task(tmp_path / "c")
+    with pytest.raises(ValueError, match="in both"):
+        ae.load_task_dirs([str(tmp_path / "b"), str(tmp_path / "c")])
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(ValueError, match="no <name>/task.json"):
+        ae.load_task_dirs([str(tmp_path / "empty")])
+
+
+def test_results_of_private_tasks_stay_outside_the_repository(tmp_path):
+    assert ae.outside_repo(str(tmp_path)) and not ae.outside_repo(ae.TASK_DIR)
+    assert ae.default_out_dir([str(tmp_path)], "S") == os.path.join(os.path.realpath(tmp_path), "agent-runs", "S")
+    assert ae.default_out_dir([ae.TASK_DIR], "S") == os.path.join(ae.RUNS_DIR, "S")
+    assert ae.default_out_dir([ae.TASK_DIR, str(tmp_path)], "S").startswith(os.path.realpath(tmp_path))
+
+
+def test_main_with_task_dir_lists_and_dry_runs_only_those_tasks(tmp_path, monkeypatch, capsys):
+    private_task(tmp_path / "ios")
+    monkeypatch.setattr(sys, "argv", ["agent_eval.py", "--task-dir", str(tmp_path / "ios"), "--list"])
+    assert ae.main() == 0
+    out = capsys.readouterr().out
+    assert "crash-cause" in out and "outage-cause" not in out
+    monkeypatch.setattr(sys, "argv", ["agent_eval.py", "--task-dir", str(tmp_path / "ios"),
+                                      "--conditions", "raw", "--dry-run"])
+    assert ae.main() == 0
+    out = capsys.readouterr().out
+    assert "crash-cause" in out and "raw" in out and "outage-cause" not in out
+    monkeypatch.setattr(sys, "argv", ["agent_eval.py", "--task-dir", str(tmp_path / "nowhere"), "--list"])
+    assert ae.main() == 2
+    assert "no <name>/task.json" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("test_id,terms", [
