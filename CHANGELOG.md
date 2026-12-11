@@ -9,7 +9,7 @@
   the existing PreToolUse hook that rewrites noisy Bash commands to
   `pare -- <command>`. They are separate because Anthropic's plugin
   directory accepts hooks and scripts only from verified organizations,
-  so only the skill is submitted there. Both need `pare` on PATH, and
+  so only the skill is listed there, since 11 December 2026. Both need `pare` on PATH, and
   the hook does nothing without it. The hook moved to
   `integrations/claude-code-hook/`. Their version follows pare's
   (`RELEASING.md`, step 1).
