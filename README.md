@@ -7,6 +7,8 @@ to fit a token budget, for AI agents and humans. Nothing is lost: the raw
 input is saved to a run file, and the summary ends with what was omitted and
 how to get it back.
 
+<img src="assets/demo.gif" alt="A 635-line pytest run with three failures, then the same run through pare: one screen of about 1,400 tokens that keeps all three failures, then one failure's full traceback read back from the saved run file">
+
 ```
 pytest -v 2>&1 | pare --budget 2000
 ```

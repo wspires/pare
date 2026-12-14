@@ -11,6 +11,13 @@ other place that wants one.
 - `plugin-icon.html`: the source of the Claude Code plugin's listing
   icon (`integrations/claude-code/.claude-plugin/icon.png`), the mark on
   a dark tile, and how to render it.
+- `demo.gif`: the README's terminal recording. A real session, not a
+  mock-up: `pytest -v` on the toy project in `demo/shop/` (540 tests,
+  three failing on purpose), the same run through `pare --`, then one
+  traceback read back from the run file. `demo/demo.sh` types and runs
+  the commands; `demo/record.sh` records it with asciinema and renders
+  it with agg, and says what it needs. Re-record it when a release
+  changes what the summary prints.
 - `social-preview.png`: the 1280×640 card GitHub shows when the
   repository is linked. It is uploaded by hand under Settings → General
   → Social preview; `social-preview.html` is its source and says how to
