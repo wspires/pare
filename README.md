@@ -377,6 +377,24 @@ rules (pytest markers, rustc gutters, logcat levels) earn several points
 at 600 on SWE-bench and nothing on Defects4J
 ([docs/DESIGN.md](docs/DESIGN.md#tool-specific-rules)).
 
+## Related tools
+
+- [Pare](https://github.com/Dave-London/Pare) (Dave-London's; the same
+  name, an unrelated project): MCP servers that wrap specific tools (git,
+  npm, docker, test runners and more) and parse their output into
+  schema-validated JSON. For a command it has a parser for, typed fields
+  beat any summary; `git status` as JSON is what an agent wants. pare is
+  for the output nobody has written a parser for (long logs, CI runs, a
+  format of your own), fitted to a budget with the raw output kept. The
+  two work side by side.
+- [sqz](https://github.com/ojuschugh1/sqz) compresses output before it
+  reaches the model and deduplicates across a session's calls;
+  [tidyout](https://github.com/sathish-2000/tidyout) wraps a command and
+  strips its output with rules keyed on the command's name. Both are
+  measured against pare in [Results](#results).
+- Your tools' quiet flags and your agent's own truncation are the
+  baseline; [Why pare](#why-pare) says where each falls short.
+
 ## Contributing
 
 pare is written in Rust. `bench/check.sh` runs what CI runs: the Rust
