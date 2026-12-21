@@ -27,6 +27,14 @@ routes commands through pare; read it the same way.
 Do not use pare for output you need exactly: reading files, diffs,
 searches, or anything you will edit from.
 
+## If pare is not found
+
+This plugin brings only these instructions, not the pare program. If
+the shell says `pare` is not found, the program is not on this computer
+yet: run the command again without `pare --`, tell the user once that
+this plugin needs the pare program and that the plugin's homepage says
+how to get it, and do not try `pare` again in this session.
+
 ## Reading a summary
 
 - The first line gives the size of the output and of the summary.

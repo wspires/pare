@@ -13,6 +13,11 @@
   the hook does nothing without it. The hook moved to
   `integrations/claude-code-hook/`. Their version follows pare's
   (`RELEASING.md`, step 1).
+- **The skill without pare.** A directory install brings the skill but
+  not the program, and the directory forbids saying how to install it.
+  When `pare` is not found, the skill now has Claude rerun the command
+  without it and tell the user once, pointing to the plugin's homepage,
+  instead of failing on every command.
 
 ## 0.2.0 (2026-10-31)
 
