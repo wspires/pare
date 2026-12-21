@@ -1255,6 +1255,20 @@ def test_directory_plugin_holds_only_files_the_directory_accepts():
     assert not {"hooks", "mcpServers", "lspServers"} & set(manifest)
 
 
+def test_directory_skill_says_what_to_do_without_pare():
+    """A directory install brings the skill, not the program, and the skill may
+    not say how to install it; without this the agent's `pare -- ...` fails
+    with "not found" and the user never learns why."""
+    with open(os.path.join(ROOT, "integrations", "claude-code", "skills", "pare", "SKILL.md"),
+              encoding="utf-8") as f:
+        text = f.read()
+    section = text.split("## If pare is not found", 1)
+    assert len(section) == 2, "SKILL.md lost its 'If pare is not found' section"
+    for words in ("not found", "without `pare --`", "tell the user once", "homepage",
+                  "do not try `pare` again"):
+        assert words in section[1], words
+
+
 def test_directory_plugin_text_has_no_install_steps_or_addresses():
     """The directory's policy check refuses a plugin whose files hold install
     steps, package manager names, shell commands other than the plugin's own,
