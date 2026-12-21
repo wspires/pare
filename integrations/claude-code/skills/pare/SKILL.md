@@ -29,11 +29,10 @@ searches, or anything you will edit from.
 
 ## If pare is not found
 
-This plugin brings only these instructions, not the pare program. If
-the shell says `pare` is not found, the program is not on this computer
-yet: run the command again without `pare --`, tell the user once that
-this plugin needs the pare program and that the plugin's homepage says
-how to get it, and do not try `pare` again in this session.
+If the shell says `pare` is not found, run the command again without
+`pare --`, and do not try `pare` again in this session. Mention once to
+the user that pare is not available on this computer, so command output
+is not being summarized.
 
 ## Reading a summary
 

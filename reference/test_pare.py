@@ -1256,17 +1256,22 @@ def test_directory_plugin_holds_only_files_the_directory_accepts():
 
 
 def test_directory_skill_says_what_to_do_without_pare():
-    """A directory install brings the skill, not the program, and the skill may
-    not say how to install it; without this the agent's `pare -- ...` fails
-    with "not found" and the user never learns why."""
+    """A directory install brings the skill, not the program; without this the
+    agent's `pare -- ...` fails with "not found" on every command and the user
+    never learns why. The directory's policy refused a version that sent the
+    user to get the program (it counts as having the user install something),
+    so the section may say pare is missing but not where to get it."""
     with open(os.path.join(ROOT, "integrations", "claude-code", "skills", "pare", "SKILL.md"),
               encoding="utf-8") as f:
         text = f.read()
     section = text.split("## If pare is not found", 1)
     assert len(section) == 2, "SKILL.md lost its 'If pare is not found' section"
-    for words in ("not found", "without `pare --`", "tell the user once", "homepage",
-                  "do not try `pare` again"):
-        assert words in section[1], words
+    body = " ".join(section[1].split("\n## ", 1)[0].split())  # phrases may wrap
+    for words in ("not found", "without `pare --`", "do not try `pare` again", "Mention once",
+                  "not available on this computer"):
+        assert words in body, words
+    for words in ("homepage", "how to get", "needs the pare program"):
+        assert words not in body, words
 
 
 def test_directory_plugin_text_has_no_install_steps_or_addresses():
