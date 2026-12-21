@@ -27,13 +27,6 @@ routes commands through pare; read it the same way.
 Do not use pare for output you need exactly: reading files, diffs,
 searches, or anything you will edit from.
 
-## If pare is not found
-
-If the shell says `pare` is not found, run the command again without
-`pare --`, and do not try `pare` again in this session. Mention once to
-the user that pare is not available on this computer, so command output
-is not being summarized.
-
 ## Reading a summary
 
 - The first line gives the size of the output and of the summary.
